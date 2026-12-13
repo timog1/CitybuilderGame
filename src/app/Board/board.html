@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+</head>
+<body>
+<div class="board-container">
+
+  <div class="board"
+       [style.--rows]="rows.length"
+       [style.--cols]="cols.length"
+       [style.--tile-size-x.px]="tilesize_x"
+       [style.--tile-size-y.px]="tilesize_y">
+
+    @for (y of rows; track y) {
+      @for (x of cols; track x) {
+
+        <div
+          class="tile"
+          [style.width.px]="tilesize_x"
+          [style.height.px]="tilesize_y"
+          (click)="place(x, y)"
+        >
+
+          <img
+            [src]="getBuildingImage(getBuilding(x, y)?.type ?? 'grass')"
+            class="building"
+            alt="tile"
+          />
+
+        </div>
+
+      }
+    }
+
+  </div>
+
+</div>
+</body>
+</html>
