@@ -3,10 +3,10 @@
     <tr>
       @if ($index < mons().length) {
         <td>
-          <img [src]="allMons.get(mons()[$index].name)" />
+          <img [src]="mons()[$index].sprite" />
         </td>
-        <td>{{ mons()[$index].health }}</td>
-        <td>{{ mons()[$index].attack }}</td>
+        <td>{{ mons()[$index].health.health }}</td>
+        <td>{{ mons()[$index].attack.attack }}</td>
       } @else {
         <td></td>
         <td></td>

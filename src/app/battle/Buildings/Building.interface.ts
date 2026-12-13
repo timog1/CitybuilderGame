@@ -1,14 +1,16 @@
+import {BuildingType} from './Buildings-registry';
+
 export interface Building {
   onPlace(): void;
   onRoundEnd(): void;
   destroy(): void;
   x: number;
   y:number;
-  readonly type: string;
+  readonly type: BuildingType;
 
 }
 export interface BuildingDefinition {
-  readonly type: string;
+  readonly type: BuildingType;
   readonly sprite: string;
   readonly price: number;
   readonly name: string;

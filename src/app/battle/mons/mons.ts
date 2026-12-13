@@ -1,8 +1,8 @@
 import {Component, Inject, inject, input} from '@angular/core';
 
 import mazeMon from '../assets/mons/maze.png';
-import {Mon} from '../../game.service';
 import {ConstantsService} from '../../constants.service';
+import {Mon} from '../Monst/Monsst.Abstract';
 @Component({
   selector: 'app-mons',
   standalone: true,
@@ -10,8 +10,7 @@ import {ConstantsService} from '../../constants.service';
   styleUrl: './mons.css'
 })
 export class mons {
-  constants = inject(ConstantsService)
-  allMons = this.constants.allMons
+
   mons = input<Mon[] | null>();
 
 

@@ -4,6 +4,8 @@ import { BuildingService } from '../building.service';
 import {GameService} from '../game.service';
 import {BUILDING_REGISTRY, BuildingType} from '../battle/Buildings/Buildings-registry';
 import {BuildingClass} from '../battle/Buildings/Building.interface';
+import {MONS_REGISTRY, MonsType} from '../battle/Monst/Monst-registry';
+import {MonClass} from '../battle/Monst/Monsst.Abstract';
 
 
 @Component({
@@ -20,9 +22,8 @@ export class Shop {
   game = inject(GameService)
    money =  this.game.money;
   building: Map<BuildingType, BuildingClass> = BUILDING_REGISTRY;
-  mons: Map<string, number> = new Map([
-    ['maze', 10]
-  ]);
+  mons: Map<MonsType, MonClass> = MONS_REGISTRY
+
   buy(price: number | undefined){
     if (price === undefined) return false;
 
@@ -45,8 +46,11 @@ export class Shop {
 
 
   }
-  buyMons(name: string){
-    const price = this.mons.get(name);
+  buyMons(name: MonsType){
+    const price = this.mons.get(name)?.infos.price;
+    if(price == undefined){
+      return;
+    }
     if(this.buy(price)){
       this.game.addMon(name)
     }

@@ -25,10 +25,10 @@
       <div class="building-item">
 
         <button (click)="buyMons(mon)">
-          {{ mon }}
+          {{ mons.get(mon)?.infos?.name }}
         </button>
 
-        <p>{{ mons.get(mon) }}</p>
+        <p>{{ mons.get(mon)?.infos?.price }}</p>
 
       </div>
 

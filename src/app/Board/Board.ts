@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { BuildingService } from '../building.service';
 import grassImage from '../assets/tiles/grass.png'
-import houseImage from '../assets/tiles/house.png'
 import {ConstantsService} from '../constants.service';
+import {BUILDING_REGISTRY, BuildingType} from '../battle/Buildings/Buildings-registry';
+import {Building} from '../battle/Buildings/Building.interface';
 
 @Component({
   selector: 'app-board',
@@ -16,7 +17,6 @@ export class Board {
   tilesize_x = 32;
   tilesize_y = 32;
   constService = inject(ConstantsService)
-  buildingImages = this.constService.buildingImages
 
 
   rows = Array.from({ length: 25 }, (_, i) => i);
@@ -26,14 +26,16 @@ export class Board {
     this.game.placeBuilding(x, y);
   }
 
-  getBuilding(x: number, y: number) {
+  getBuilding(x: number, y: number):Building | undefined {
     return this.game.placedBuildings().find(
       b => b.x === x && b.y === y
     );
   }
 
-  getBuildingImage(type: string): string | undefined {
-
-    return this.buildingImages.get(type);
+  getBuildingImage(type: BuildingType | 'grass'): string | undefined {
+    if(type == 'grass'){
+      return grassImage
+    }
+    return BUILDING_REGISTRY.get(type)?.infos.sprite
   }
 }

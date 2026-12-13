@@ -1,8 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-  @if (overlayService.showFight()) {
-<div class="new-site">
-  <app-mons [mons]="this.playerMons"></app-mons>
-  <app-mons [mons]="this.attackteam"></app-mons>
+<div class="new-site" [hidden]="!overlayService.showFight()">
+
+  <app-mons [mons]="playerMons"></app-mons>
+
+  <ng-container #dialogContainer></ng-container>
+
+  <app-mons [mons]="attackteam"></app-mons>
+
 </div>
-  }

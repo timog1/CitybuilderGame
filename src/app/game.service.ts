@@ -1,12 +1,10 @@
 import { Injectable, signal } from '@angular/core';
+import {Mon} from './battle/Monst/Monsst.Abstract';
+import {MONS_REGISTRY, MonsType} from './battle/Monst/Monst-registry';
+import {BUILDING_REGISTRY} from './battle/Buildings/Buildings-registry';
 
 
-export interface Mon{
-  health: number;
-  attack: number;
-  name: string;
 
-}
 @Injectable({
   providedIn: 'root'
 })
@@ -29,14 +27,22 @@ export class GameService {
   substractMoney(subtract: number){
     this.money.update(money => money - subtract);
   }
-  makeMon(Mon:string){
-
-    return {health: 100, attack: 20, name: Mon}
+  makeMon(Mon:MonsType){
+    const mon = MONS_REGISTRY.get(Mon);
+    if(mon === undefined){
+      return
+    }
+    const newMon = new mon()
+    return newMon
   }
-  addMon(Mon: string){
-
+  addMon(Mon: MonsType){
+    const newMon = this.makeMon(Mon)
+    if(newMon === undefined){
+      return
+    }
     this.mons.update(mons => {
-      mons.push(this.makeMon(Mon));
+
+      mons.push(newMon);
       return mons;
     });
   }

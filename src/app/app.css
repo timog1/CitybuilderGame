@@ -50,3 +50,12 @@ app-nextRound {
   min-height: 0;
   overflow: hidden;
 }
+.sideBar{
+  height: 100vh;
+  background-color: #1e1e2f;
+}
+.bar{
+  min-height: 80vh;
+  height: fit-content;
+  width: fit-content;
+}

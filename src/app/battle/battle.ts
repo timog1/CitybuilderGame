@@ -1,8 +1,18 @@
-import {Component, effect, inject} from '@angular/core';
-import {GameService, Mon} from '../game.service';
-import mazeMon from '../assets/mons/maze.png';
+import {Component, effect, inject, ViewChild, ViewContainerRef} from '@angular/core';
+import {GameService} from '../game.service';
 import {OverlaysService} from '../overlays.service';
 import {mons} from './mons/mons';
+import {Mon} from './Monst/Monsst.Abstract';
+import {Maze} from './Monst/maze';
+import {DialogService} from '../dialog.service';
+import { BattleMenu } from './BattleMenu';
+import {Attack} from './Monst/Attacks/Attack';
+import {BattleLogic} from './BattleLogic';
+import {player} from './all/player/player';
+import {Enemy} from './all/enemy/enemy';
+import {stupidAi} from './all/enemy/enemyAi';
+import {PlayedMove} from './all/PlayedMove.interface';
+
 @Component({
   selector: 'app-battle',
   standalone: true,
@@ -13,53 +23,78 @@ import {mons} from './mons/mons';
   styleUrl: './battle.css'
 })
 export class battle {
-  attacks = [10, 20]
-  readonly attackteam: Mon[] = [{name: 'maze', attack: 10, health: 200}]
+  @ViewChild('dialogContainer', {
+    read: ViewContainerRef,
+    static: false
+  })
+  dialogContainer!: ViewContainerRef;
+  attacksRounds = [10, 20]
+  readonly attackteam: Mon[] = [new Maze()]
 
   fight_won = 0
-
+  dialogService = inject(DialogService)
   overlayService = inject(OverlaysService);
   gameService = inject(GameService);
-  playerMons: Mon[] = this.gameService.mons();
-    onNextRoundFight(round: number){
-    if(this.attacks.includes(round)){
-      if(this.fight("test")){
-        this.overlayService.closeFight()
-      } else{
 
+  playerMons: Mon[] = this.gameService.mons();
+    async onNextRoundFight(round: number) {
+      if (this.attacksRounds.includes(round)) {
+        let enemy = new Enemy(this.attackteam, new stupidAi())
+        if (await this.fight(enemy)) {
+          this.overlayService.closeFight()
+        } else {
+
+        }
       }
     }
-  }
+
   constructor() {
     effect(() => {
 
       this.onNextRoundFight(this.gameService.currentRound());
     });
   }
-  fight(enemy: string){
-    console.log("fight")
-    this.overlayService.openFight()
 
-    let attackMons: Mon[] = structuredClone(this.attackteam);
 
-    while(true){
 
-      attackMons[0].health -= this.playerMons[0].attack
-      this.playerMons[0].health -= attackMons[0].attack
-      if(this.playerMons[0].health <= 0){
-        if(this.playerMons.length <= 1){
-          return false;
-        }
-        this.playerMons.splice(0, 1);
+  async fight(enemy: Enemy): Promise<boolean> {
+
+    this.overlayService.openFight();
+
+    const battleLogic = new BattleLogic(new player(this.playerMons), enemy);
+
+    while (battleLogic.hasLivingMons('player') && battleLogic.hasLivingMons('enemy')) {
+      const actor = battleLogic.nextMonster();
+      if (actor === undefined) {
+        break;
       }
-      if(attackMons[0].health <= 0){
-        if(attackMons.length <= 1){
-          return true;
-        }
-        attackMons.splice(0, 1);
+
+      const targetSide = actor.type === 'player' ? 'enemy' : 'player';
+      const target = battleLogic.getLivingMons(targetSide)[0];
+      if (target === undefined) {
+        break;
       }
+
+      let playedMove: PlayedMove | undefined;
+      if (actor.type === 'enemy') {
+        playedMove = battleLogic.getEnemyMove(actor.mon, target);
+      } else {
+        const action: Attack | null = await this.dialogService.open(
+          this.dialogContainer,
+          BattleMenu,
+          {"inputButtons": actor.mon.attacks}
+        );
+        if (action !== null) {
+          playedMove = battleLogic.getPlayerMove(actor.mon, target, action);
+        }
+      }
+
+      if (playedMove !== undefined) {
+        battleLogic.resolveMove(playedMove);
+      }
+      battleLogic.finishTurn(actor);
     }
 
-
+    return !battleLogic.hasLivingMons('enemy');
   }
 }

@@ -10,7 +10,7 @@ import {ConstantsService} from '../constants.service';
 })
 export class fighter {
   constants = inject(ConstantsService)
-  allMons = this.constants.allMons
+
 
   game = inject(GameService);
   amountOfMons = this.game.maxMons;
