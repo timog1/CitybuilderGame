@@ -1,0 +1,26 @@
+.attack-marker {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 3px;
+  font-size: 0.55rem;
+}
+
+.attack-marker[data-marker='origin'] {
+  background: #555;
+  color: white;
+}
+
+.attack-marker[data-marker='attacked'],
+.attack-marker[data-marker='targetable'] {
+  background: #ffd6d6;
+}
+
+.attack-marker[data-marker='custom'],
+.attack-marker[data-marker='customTargetEffect'] {
+  background: #ffedb5;
+}
+
+.attack-marker[data-marker='custom2'],
+.attack-marker[data-marker='customTargetEffect2'] {
+  background: #e4d7ff;
+}

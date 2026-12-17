@@ -1,0 +1,26 @@
+<main class="selection-screen">
+  <section class="selection-panel" aria-labelledby="faction-title">
+    <p class="eyebrow">Dein Abenteuer beginnt</p>
+    <h1 id="faction-title">Wähle deine Fraktion</h1>
+    <p class="intro">Jede Fraktion bringt ihren eigenen Start ins Spiel mit.</p>
+
+    <div class="faction-list">
+      @for (faction of factions; track faction.id) {
+        <button
+          class="faction-card"
+          [class.selected]="selectedFaction() === faction.id"
+          [attr.aria-pressed]="selectedFaction() === faction.id"
+          (click)="selectedFaction.set(faction.id)">
+          <span class="faction-icon" aria-hidden="true">♜</span>
+          <span class="faction-name">{{ faction.name }}</span>
+          <span class="faction-description">{{ faction.description }}</span>
+          <span class="faction-stat">Startgold: {{ faction.startMoney }}</span>
+        </button>
+      }
+    </div>
+
+    <button class="start-button" [disabled]="selectedFaction() === null" (click)="startGame()">
+      Spiel starten
+    </button>
+  </section>
+</main>
