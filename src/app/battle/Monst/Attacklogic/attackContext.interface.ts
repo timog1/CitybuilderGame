@@ -1,4 +1,4 @@
-import {Attack} from '../Attacks/Attack';
+import type {Attack} from '../../Attacks/Attack';
 import {Mon} from '../Monsst.Abstract';
 import {BaseContext} from './context.interface';
 import {DefendContext} from './defendContext.interface';
@@ -12,8 +12,8 @@ export class AttackContext implements BaseContext {
     public critical: boolean = false
 
   ) {}
-  onAttack(){
-    return;
+  onAttack(): void {
+    this.attack.onAttack(this);
   }
   onDefend(defenceContext: DefendContext): DefendContext{
     return defenceContext;

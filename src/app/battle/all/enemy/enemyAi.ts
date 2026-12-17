@@ -1,15 +1,13 @@
 import {Mon} from '../../Monst/Monsst.Abstract';
 import {EnemyAi} from './Ai.interface';
-import {PlayedMove} from '../PlayedMove.interface';
+import {Attack} from '../../Attacks/Attack';
 
 export class stupidAi implements EnemyAi {
-  getMove(attackerMon: Mon, target: Mon): PlayedMove {
-    const move = attackerMon.attacks[0];
-    return {
-      attacker: attackerMon,
-      move,
-      target,
-      attack: attackerMon.createAttackContext(move),
-    };
+  getAttack(attackerMon: Mon): Attack {
+    const attack = attackerMon.attacks[0];
+    if (attack === undefined) {
+      throw new RangeError('The attacking monster has no attacks');
+    }
+    return attack;
   }
 }

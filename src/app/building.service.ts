@@ -1,17 +1,17 @@
 
-import { Injectable, signal } from '@angular/core';
-import { Building, BuildingClass } from './battle/Buildings/Building.interface';
-import {BUILDING_REGISTRY, BuildingType} from './battle/Buildings/Buildings-registry';
+import { Injectable, inject, signal } from '@angular/core';
+import { BuildingClass } from './buildings/Building.interface';
+import {BUILDING_REGISTRY, BuildingType} from './buildings/Buildings-registry';
+import {GameService} from './game.service';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class BuildingService {
+  private readonly game = inject(GameService);
 
   selectedBuilding = signal<BuildingType | null>(null);
-
-  placedBuildings = signal<Building[]>([]);
 
   selectBuilding(type: BuildingType) {
     this.selectedBuilding.set(type);
@@ -23,7 +23,8 @@ export class BuildingService {
     if (!type) return;
 
     // Check if tile is already occupied
-    const occupied = this.placedBuildings().some(
+    const player = this.game.player;
+    const occupied = player.buildings().some(
       b => b.x === x && b.y === y
     );
 
@@ -43,12 +44,8 @@ export class BuildingService {
 
 
     // Store instance
-    this.placedBuildings.update(buildings => [
-      ...buildings,
-      building
-    ]);
-
-    building.onPlace();
+    player.addBuilding(building);
+    building.onPlace(player);
 
     this.selectedBuilding.set(null);
   }

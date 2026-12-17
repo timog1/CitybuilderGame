@@ -4,6 +4,11 @@ main {
   overflow: hidden;
 }
 
+app-faction-selection {
+  display: block;
+  min-height: 100dvh;
+}
+
 .containerGrid {
   display: grid;
   width: 100%;

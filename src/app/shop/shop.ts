@@ -2,8 +2,8 @@ import {Component, inject} from '@angular/core';
 import grassImage from '../assets/tiles/grass.png';
 import { BuildingService } from '../building.service';
 import {GameService} from '../game.service';
-import {BUILDING_REGISTRY, BuildingType} from '../battle/Buildings/Buildings-registry';
-import {BuildingClass} from '../battle/Buildings/Building.interface';
+import {BUILDING_REGISTRY, BuildingType} from '../buildings/Buildings-registry';
+import {BuildingClass} from '../buildings/Building.interface';
 import {MONS_REGISTRY, MonsType} from '../battle/Monst/Monst-registry';
 import {MonClass} from '../battle/Monst/Monsst.Abstract';
 
@@ -20,7 +20,7 @@ export class Shop {
 
   build = inject(BuildingService);
   game = inject(GameService)
-   money =  this.game.money;
+   money = this.game.player.money;
   building: Map<BuildingType, BuildingClass> = BUILDING_REGISTRY;
   mons: Map<MonsType, MonClass> = MONS_REGISTRY
 
@@ -30,7 +30,7 @@ export class Shop {
     if (this.money() < price) {
       return false
     }
-    this.game.substractMoney(price)
+    this.game.player.substractMoney(price)
     return true
   }
   buyBuilding(build: BuildingType) {
@@ -52,7 +52,7 @@ export class Shop {
       return;
     }
     if(this.buy(price)){
-      this.game.addMon(name)
+      this.game.player.addMon(name)
     }
 
   }

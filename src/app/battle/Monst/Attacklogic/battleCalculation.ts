@@ -1,4 +1,4 @@
-import {Attack} from '../Attacks/Attack';
+import {Attack} from '../../Attacks/Attack';
 import {Mon} from '../Monsst.Abstract';
 import {DefendContext} from './defendContext.interface';
 

@@ -13,8 +13,8 @@ export class fighter {
 
 
   game = inject(GameService);
-  amountOfMons = this.game.maxMons;
-  mons = this.game.mons;
+  amountOfMons = this.game.player.maxMons;
+  mons = this.game.player.mons;
 
   protected readonly Array = Array;
 }

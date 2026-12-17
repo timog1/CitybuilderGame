@@ -1,5 +1,5 @@
 import { Component, output, input } from '@angular/core';
-import {Attack} from './Monst/Attacks/Attack';
+import {Attack} from './Attacks/Attack';
 
 
 @Component({

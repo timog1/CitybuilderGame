@@ -15,8 +15,12 @@ export class nextRound {
   game = inject(GameService);
   nextRound(){
     console.log("nextRound")
-    this.game.addMoney(10)
+    this.game.player.addMoney(10)
+    for(let build of this.game.player.buildings()){
+      build.onRoundEnd(this.game.player)
+    }
     this.game.nextRound()
+
     console.log(this.game.currentRound())
   }
 }

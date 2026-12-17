@@ -1,6 +1,7 @@
 import mazeMon from './../../assets/mons/maze.png';
 import {Mon, MonDefinition} from './Monsst.Abstract';
-import {Flame} from './Attacks/Flame';
+import {Flame} from '../Attacks/Flame';
+import {AoEFlame} from '../Attacks/AoEFlame';
 
 export class Maze extends Mon {
   static readonly infos: MonDefinition = {
@@ -13,7 +14,7 @@ export class Maze extends Mon {
   readonly type = "maze";
 
   constructor() {
-    super(20, 100, mazeMon, 15, 10, [Flame]);
+    super(20, 100, mazeMon, 15, 10, [new Flame(), new AoEFlame()]);
   }
 }
 

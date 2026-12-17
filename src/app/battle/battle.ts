@@ -1,17 +1,16 @@
-import {Component, effect, inject, ViewChild, ViewContainerRef} from '@angular/core';
+import {afterNextRender, Component, effect, inject, Injector, ViewChild, ViewContainerRef} from '@angular/core';
 import {GameService} from '../game.service';
 import {OverlaysService} from '../overlays.service';
-import {mons} from './mons/mons';
+import {mons} from './Grid/mons';
 import {Mon} from './Monst/Monsst.Abstract';
 import {Maze} from './Monst/maze';
 import {DialogService} from '../dialog.service';
-import { BattleMenu } from './BattleMenu';
-import {Attack} from './Monst/Attacks/Attack';
 import {BattleLogic} from './BattleLogic';
-import {player} from './all/player/player';
+import {Player} from './all/player/player';
 import {Enemy} from './all/enemy/enemy';
 import {stupidAi} from './all/enemy/enemyAi';
 import {PlayedMove} from './all/PlayedMove.interface';
+import {MonGrid} from './Grid/Grid';
 
 @Component({
   selector: 'app-battle',
@@ -23,11 +22,14 @@ import {PlayedMove} from './all/PlayedMove.interface';
   styleUrl: './battle.css'
 })
 export class battle {
+  private readonly injector = inject(Injector);
+
   @ViewChild('dialogContainer', {
     read: ViewContainerRef,
     static: false
   })
   dialogContainer!: ViewContainerRef;
+  readonly grid = new MonGrid(4, 6);
   attacksRounds = [10, 20]
   readonly attackteam: Mon[] = [new Maze()]
 
@@ -36,17 +38,16 @@ export class battle {
   overlayService = inject(OverlaysService);
   gameService = inject(GameService);
 
-  playerMons: Mon[] = this.gameService.mons();
-    async onNextRoundFight(round: number) {
-      if (this.attacksRounds.includes(round)) {
-        let enemy = new Enemy(this.attackteam, new stupidAi())
-        if (await this.fight(enemy)) {
-          this.overlayService.closeFight()
-        } else {
+  async onNextRoundFight(round: number) {
+    if (this.attacksRounds.includes(round)) {
+      let enemy = new Enemy(this.attackteam, new stupidAi(), this.grid)
+      if (await this.fight(enemy)) {
+        this.overlayService.closeFight()
+      } else {
 
-        }
       }
     }
+  }
 
   constructor() {
     effect(() => {
@@ -59,34 +60,27 @@ export class battle {
 
   async fight(enemy: Enemy): Promise<boolean> {
 
+    const battleRendered = new Promise<void>(resolve => {
+      afterNextRender(() => resolve(), {injector: this.injector});
+    });
     this.overlayService.openFight();
+    await battleRendered;
 
-    const battleLogic = new BattleLogic(new player(this.playerMons), enemy);
+    const player = new Player(this.gameService.player.mons(), this.grid, this.dialogService, this.dialogContainer);
+    await this.battlePrep(player, enemy);
+    const battleLogic = new BattleLogic(player, enemy, this.grid);
 
-    while (battleLogic.hasLivingMons('player') && battleLogic.hasLivingMons('enemy')) {
+    while (player.hasLivingMons() && enemy.hasLivingMons()) {
       const actor = battleLogic.nextMonster();
       if (actor === undefined) {
         break;
       }
 
-      const targetSide = actor.type === 'player' ? 'enemy' : 'player';
-      const target = battleLogic.getLivingMons(targetSide)[0];
-      if (target === undefined) {
-        break;
-      }
-
       let playedMove: PlayedMove | undefined;
       if (actor.type === 'enemy') {
-        playedMove = battleLogic.getEnemyMove(actor.mon, target);
+        playedMove = enemy.getAttack(actor.mon);
       } else {
-        const action: Attack | null = await this.dialogService.open(
-          this.dialogContainer,
-          BattleMenu,
-          {"inputButtons": actor.mon.attacks}
-        );
-        if (action !== null) {
-          playedMove = battleLogic.getPlayerMove(actor.mon, target, action);
-        }
+        playedMove = await player.getAttack(actor.mon);
       }
 
       if (playedMove !== undefined) {
@@ -95,6 +89,11 @@ export class battle {
       battleLogic.finishTurn(actor);
     }
 
-    return !battleLogic.hasLivingMons('enemy');
+    return !enemy.hasLivingMons();
+  }
+
+  async battlePrep(player: Player, enemy: Enemy): Promise<void> {
+    this.grid.preparePlacement(player.mons.length, enemy.mons.length);
+    await Promise.all([player.placeMons(), enemy.placeMons()]);
   }
 }

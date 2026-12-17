@@ -1,6 +1,7 @@
 
 
 
+@if (gameStarted()) {
 <main class="main">
   <div class="containerGrid">
   <app-board></app-board>
@@ -16,7 +17,9 @@
     <app-battle class="fight-overlay" />
 
 </main>
-
+} @else {
+  <app-faction-selection (factionSelected)="startGame($event)" />
+}
 
 
 <router-outlet />

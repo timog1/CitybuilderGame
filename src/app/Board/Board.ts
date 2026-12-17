@@ -2,8 +2,9 @@ import { Component, inject } from '@angular/core';
 import { BuildingService } from '../building.service';
 import grassImage from '../assets/tiles/grass.png'
 import {ConstantsService} from '../constants.service';
-import {BUILDING_REGISTRY, BuildingType} from '../battle/Buildings/Buildings-registry';
-import {Building} from '../battle/Buildings/Building.interface';
+import {BUILDING_REGISTRY, BuildingType} from '../buildings/Buildings-registry';
+import {Building} from '../buildings/Building.Abstract';
+import {GameService} from '../game.service';
 
 @Component({
   selector: 'app-board',
@@ -14,6 +15,7 @@ import {Building} from '../battle/Buildings/Building.interface';
 export class Board {
 
   game = inject(BuildingService);
+  gameService = inject(GameService);
   tilesize_x = 32;
   tilesize_y = 32;
   constService = inject(ConstantsService)
@@ -27,7 +29,7 @@ export class Board {
   }
 
   getBuilding(x: number, y: number):Building | undefined {
-    return this.game.placedBuildings().find(
+    return this.gameService.player.buildings().find(
       b => b.x === x && b.y === y
     );
   }

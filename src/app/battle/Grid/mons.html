@@ -1,0 +1,27 @@
+<table id="table" aria-label="Monsteraufstellung">
+  <tbody>
+  @for (row of grid().cells(); track $index; let rowIndex = $index) {
+    <tr>
+      @for (mon of row; track $index; let columnIndex = $index) {
+        <td>
+          <button
+            type="button"
+            class="grid-cell"
+            [disabled]="!grid().isClickable({row: rowIndex, column: columnIndex})"
+            [attr.aria-label]="'Feld ' + (rowIndex + 1) + ', ' + (columnIndex + 1)"
+            (click)="onCellClick(rowIndex, columnIndex)">
+            @if (mon; as mon) {
+              <img [src]="mon.sprite" [alt]="mon.type" />
+              <div>HP: {{ mon.health.health }}</div>
+              <div>ATK: {{ mon.attack.attack }}</div>
+            }
+            @if (grid().markerAt({row: rowIndex, column: columnIndex}); as marker) {
+              <app-attack-marker [marker]="marker" />
+            }
+          </button>
+        </td>
+      }
+    </tr>
+  }
+  </tbody>
+</table>

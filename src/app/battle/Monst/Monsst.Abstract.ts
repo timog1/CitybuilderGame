@@ -1,5 +1,5 @@
 import {AttackContext} from './Attacklogic/attackContext.interface';
-import {Attack} from './Attacks/Attack';
+import {Attack} from '../Attacks/Attack';
 import {Item} from '../items/item';
 import {DefendContext} from './Attacklogic/defendContext.interface';
 import {calculateAttackDamage, calculateDefendDamage} from './Attacklogic/battleCalculation';
@@ -66,6 +66,7 @@ export abstract class Mon {
 
   createAttackContext(move: Attack): AttackContext {
     const context = new AttackContext(this, move, calculateAttackDamage(this, move));
+    context.onAttack();
 
     for (const item of this.items) {
       item.onAttack?.(context);
